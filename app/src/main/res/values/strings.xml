@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Smart Assistant</string>
+    <string name="welcome_message">Chào mừng bạn đến với Smart Study &amp; Task Assistant!\nỨng dụng trợ lý cá nhân tích hợp AI.</string>
+    <string name="sub_title">Hỗ trợ ghi chú &amp; lập kế hoạch bằng Gemini AI (MVP Buổi 11)</string>
+    <string name="hint_prompt">Nhập câu hỏi hoặc yêu cầu cho Gemini AI</string>
+    <string name="btn_ask_ai">Hỏi Gemini AI</string>
+    <string name="title_notes_list">Danh sách ghi chú (Room DB)</string>
+</resources>
