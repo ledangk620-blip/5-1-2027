@@ -1,6 +1,7 @@
 package com.example.smartassistant.ui.activity
 
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -10,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.smartassistant.R
 import com.example.smartassistant.data.local.entity.NoteEntity
 import com.example.smartassistant.databinding.ActivityNoteDetailBinding
 import com.example.smartassistant.ui.state.NoteUiState
@@ -29,9 +31,9 @@ class NoteDetailActivity : AppCompatActivity() {
         uri?.let {
             val base64 = ImageUtils.uriToBase64(this, it)
             if (base64 != null) {
-                viewModel.generateFromImage("Hãy trích xuất toàn bộ văn bản và tóm tắt nội dung từ hình ảnh này:", base64)
+                viewModel.generateFromImage(getString(R.string.prompt_ocr), base64)
             } else {
-                Toast.makeText(this, "Không thể đọc dữ liệu hình ảnh", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.msg_no_image_data), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -48,7 +50,13 @@ class NoteDetailActivity : AppCompatActivity() {
 
     private fun checkIntentData() {
         if (intent.hasExtra(EXTRA_NOTE)) {
-            currentNote = intent.getSerializableExtra(EXTRA_NOTE) as? NoteEntity
+            @Suppress("DEPRECATION")
+            currentNote = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getSerializableExtra(EXTRA_NOTE, NoteEntity::class.java)
+            } else {
+                intent.getSerializableExtra(EXTRA_NOTE) as? NoteEntity
+            }
+
             currentNote?.let { note ->
                 isEditMode = true
                 binding.etTitle.setText(note.title)
@@ -65,9 +73,9 @@ class NoteDetailActivity : AppCompatActivity() {
         binding.btnSummarize.setOnClickListener {
             val content = binding.etContent.text?.toString().orEmpty()
             if (content.isNotBlank()) {
-                viewModel.generateWithAi("Tóm tắt ngắn gọn nội dung sau thành các ý chính: $content")
+                viewModel.generateWithAi(getString(R.string.prompt_summarize_prefix, content))
             } else {
-                Toast.makeText(this, "Vui lòng nhập nội dung ghi chú trước khi tóm tắt", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.msg_input_content_required), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -81,7 +89,7 @@ class NoteDetailActivity : AppCompatActivity() {
             val aiSummary = binding.tvAiResult.text?.toString()
 
             if (title.isBlank() || content.isBlank()) {
-                Toast.makeText(this, "Vui lòng nhập tiêu đề và nội dung", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.msg_input_required), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -92,10 +100,10 @@ class NoteDetailActivity : AppCompatActivity() {
                     aiSummary = aiSummary
                 )
                 viewModel.updateNote(updatedNote)
-                Toast.makeText(this, "Đã cập nhật ghi chú!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.msg_note_updated), Toast.LENGTH_SHORT).show()
             } else {
                 viewModel.addManualNote(title, content, aiSummary)
-                Toast.makeText(this, "Đã lưu ghi chú mới!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.msg_note_saved), Toast.LENGTH_SHORT).show()
             }
             finish()
         }
@@ -124,7 +132,7 @@ class NoteDetailActivity : AppCompatActivity() {
                             binding.tvAiResult.text = state.message
 
                             if (binding.etTitle.text.isNullOrBlank()) {
-                                binding.etTitle.setText("Ghi chú AI (${state.message.take(20)}...)")
+                                binding.etTitle.setText(getString(R.string.title_ai_prefix, state.message.take(20)))
                             }
                         }
                         is NoteUiState.Error -> {
