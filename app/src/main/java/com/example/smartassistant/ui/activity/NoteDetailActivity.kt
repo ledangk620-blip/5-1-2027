@@ -1,5 +1,6 @@
 package com.example.smartassistant.ui.activity
 
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -35,6 +36,15 @@ class NoteDetailActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(this, getString(R.string.msg_no_image_data), Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private val takePhotoLauncher = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap: Bitmap? ->
+        bitmap?.let {
+            val base64 = ImageUtils.bitmapToBase64(it)
+            viewModel.generateFromImage(getString(R.string.prompt_ocr), base64)
+        } ?: run {
+            Toast.makeText(this, getString(R.string.msg_no_camera_data), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -83,6 +93,10 @@ class NoteDetailActivity : AppCompatActivity() {
             selectImageLauncher.launch("image/*")
         }
 
+        binding.btnTakePhoto.setOnClickListener {
+            takePhotoLauncher.launch(null)
+        }
+
         binding.btnSave.setOnClickListener {
             val title = binding.etTitle.text?.toString().orEmpty().trim()
             val content = binding.etContent.text?.toString().orEmpty().trim()
@@ -93,11 +107,12 @@ class NoteDetailActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            if (isEditMode && currentNote != null) {
-                val updatedNote = currentNote!!.copy(
+            val noteToUpdate = currentNote
+            if (isEditMode && (noteToUpdate != null)) {
+                val updatedNote = noteToUpdate.copy(
                     title = title,
                     content = content,
-                    aiSummary = aiSummary
+                    aiSummary = aiSummary,
                 )
                 viewModel.updateNote(updatedNote)
                 Toast.makeText(this, getString(R.string.msg_note_updated), Toast.LENGTH_SHORT).show()
@@ -118,16 +133,19 @@ class NoteDetailActivity : AppCompatActivity() {
                             binding.progressBarAi.visibility = View.GONE
                             binding.btnSummarize.isEnabled = true
                             binding.btnSelectImage.isEnabled = true
+                            binding.btnTakePhoto.isEnabled = true
                         }
                         is NoteUiState.Loading -> {
                             binding.progressBarAi.visibility = View.VISIBLE
                             binding.btnSummarize.isEnabled = false
                             binding.btnSelectImage.isEnabled = false
+                            binding.btnTakePhoto.isEnabled = false
                         }
                         is NoteUiState.Success -> {
                             binding.progressBarAi.visibility = View.GONE
                             binding.btnSummarize.isEnabled = true
                             binding.btnSelectImage.isEnabled = true
+                            binding.btnTakePhoto.isEnabled = true
                             binding.tvAiResult.visibility = View.VISIBLE
                             binding.tvAiResult.text = state.message
 
@@ -139,6 +157,7 @@ class NoteDetailActivity : AppCompatActivity() {
                             binding.progressBarAi.visibility = View.GONE
                             binding.btnSummarize.isEnabled = true
                             binding.btnSelectImage.isEnabled = true
+                            binding.btnTakePhoto.isEnabled = true
                             Toast.makeText(this@NoteDetailActivity, state.errorMessage, Toast.LENGTH_LONG).show()
                         }
                     }

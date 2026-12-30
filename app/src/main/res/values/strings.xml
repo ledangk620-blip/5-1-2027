@@ -9,8 +9,10 @@
     <string name="prompt_summarize_prefix">Tóm tắt ngắn gọn nội dung sau thành các ý chính: %1$s</string>
     <string name="prompt_ocr">Hãy trích xuất toàn bộ văn bản và tóm tắt nội dung từ hình ảnh này:</string>
     <string name="msg_no_image_data">Không thể đọc dữ liệu hình ảnh</string>
+    <string name="msg_no_camera_data">Không thể chụp hình từ camera</string>
     <string name="msg_input_required">Vui lòng nhập tiêu đề và nội dung</string>
     <string name="msg_input_content_required">Vui lòng nhập nội dung ghi chú trước khi tóm tắt</string>
     <string name="msg_note_updated">Đã cập nhật ghi chú!</string>
     <string name="msg_note_saved">Đã lưu ghi chú mới!</string>
+    <string name="btn_take_photo">📸 Chụp ảnh bằng Camera</string>
 </resources>
