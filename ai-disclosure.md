@@ -1,7 +1,7 @@
-# AI Disclosure Log (Báo Cáo Sử Dụng AI) — Smart Assistant App
+# AI Disclosure Log (Báo Cáo Sử Dụng AI) — Smart Restaurant Menu Assistant
 
 **Môn học:** Phát triển Ứng dụng Di động Tích hợp AI (Mobile App) — VLSC  
-**Mốc nộp:** Buổi 11 (MVP)  
+**Mốc nộp:** Buổi 14 (Hồ sơ tổng hợp 60% điểm)  
 
 ---
 
@@ -9,7 +9,7 @@
 
 | Công cụ AI | Mục đích sử dụng | Phạm vi áp dụng | Người thực hiện |
 | :--- | :--- | :--- | :--- |
-| **Google Gemini 1.5 Flash (API)** | Tích hợp tính năng AI trực tiếp vào ứng dụng | Tóm tắt ghi chú, lập danh sách công việc tự động từ văn bản/hình ảnh | Cả nhóm (đặc biệt: AI Engineer) |
+| **Google Gemini 1.5 Flash (API)** | Tích hợp tính năng AI tư vấn thực đơn & đọc ảnh menu | Gợi ý món ăn, tóm tắt thành phần, tạo bài viết mô tả món ăn & đọc chữ từ ảnh menu | Cả nhóm (đặc biệt: AI Engineer) |
 | **Android Studio AI / Copilot** | Hỗ trợ gợi ý cú pháp Kotlin, thiết kế khung MVVM & Room DB | Xây dựng các Data Class, DAO, ViewModel và Adapter | Cả nhóm |
 
 ---
@@ -17,8 +17,8 @@
 ## 2. Chi Tiết Các Tác Vụ Có Sự Hỗ Trợ Của AI
 
 ### **A. Trong Mã Nguồn Ứng Dụng (In-App Generative AI Features):**
-- **Text Processing Flow:** Gửi văn bản mô tả của người dùng qua `GeminiApiService` với header `x-goog-api-key` để tóm tắt nội dung ghi chú và tạo gợi ý thông minh.
-- **Multimodal Flow:** Hỗ trợ gửi dữ liệu hình ảnh (Base64 Inline Data) kèm prompt tới Gemini Multimodal API để trích xuất văn bản từ tài liệu/slide.
+- **Text Processing Flow:** Gửi thông tin tên món ăn/nguyên liệu qua `GeminiApiService` với header `x-goog-api-key` để tạo bài viết giới thiệu hấp dẫn và phân tích dinh dưỡng.
+- **Multimodal Flow:** Hỗ trợ gửi ảnh chụp thực đơn/món ăn (Base64 + FileProvider HD) kèm prompt tới Gemini Multimodal API để trích xuất danh sách món và giá tiền.
 
 ### **B. Trong Quá Trình Phát Triển (Development Process Assistance):**
 - Gợi ý cấu trúc dự án chuẩn **MVVM (Model - View - ViewModel - Repository)**.
@@ -33,12 +33,4 @@
    - Tuyệt đối không hardcode khóa `GEMINI_API_KEY` vào mã nguồn hoặc push lên GitHub.
    - Khóa được đọc tự động từ `local.properties` (được loại trừ qua `.gitignore`) đưa vào `BuildConfig.GEMINI_API_KEY`.
 2. **Kiểm tra Mã Nguồn:**
-   - Toàn bộ đoạn mã do AI gợi ý đã được thành viên nhóm review, chỉnh sửa và kiểm thử biên dịch trước khi gộp vào nhánh `develop`.
-
----
-
-## 4. Nhật Ký Cập Nhật (Change Log)
-
-- **Buổi 11 (MVP):**
-  - Khởi tạo khung MVVM, tích hợp thành công luồng gọi Gemini Text/Multimodal API qua Retrofit.
-  - Tích hợp Room Database lưu trữ danh sách ghi chú cục bộ.
+   - Toàn bộ đoạn mã do AI gợi ý đã được thành viên nhóm review, chỉnh sửa và kiểm thử biên dịch thành công 100%.

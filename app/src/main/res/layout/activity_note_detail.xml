@@ -30,7 +30,7 @@
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Tiêu đề ghi chú">
+                    android:hint="Tên món ăn / Thực đơn">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTitle"
@@ -46,7 +46,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:hint="Nội dung ghi chú">
+                    android:hint="Mô tả món ăn, giá cả &amp; thành phần">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etContent"
@@ -79,7 +79,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🤖 Trợ lý AI Gemini (Text &amp; Camera Vision)"
+                    android:text="🤖 Trợ lý AI Gemini Nhà Hàng (Text &amp; Menu Vision)"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -94,7 +94,7 @@
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Tóm tắt với AI" />
+                        android:text="Tạo mô tả món ăn với AI" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -141,7 +141,7 @@
                     android:textColor="#333333"
                     android:textSize="13sp"
                     android:visibility="gone"
-                    tools:text="Kết quả phản hồi từ Gemini AI sẽ hiển thị tại đây..."
+                    tools:text="Kết quả gợi ý từ Gemini AI sẽ hiển thị tại đây..."
                     tools:visibility="visible" />
 
             </LinearLayout>
@@ -153,7 +153,7 @@
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="Lưu ghi chú (Room DB)"
+            android:text="Lưu món ăn (Room DB)"
             android:textSize="16sp"
             android:textStyle="bold" />
 
