@@ -19,17 +19,28 @@ class NoteRepository(
 
     val allNotes: Flow<List<NoteEntity>> = noteDao.getAllNotes()
 
-    suspend fun insertNote(title: String, content: String, aiSummary: String? = null, isAiGenerated: Boolean = false): Long {
+    fun searchNotes(query: String): Flow<List<NoteEntity>> = noteDao.searchNotes(query)
+
+    suspend fun getNoteById(id: Long): NoteEntity? = withContext(Dispatchers.IO) {
+        noteDao.getNoteById(id)
+    }
+
+    suspend fun insertNote(title: String, content: String, aiSummary: String? = null, isAiGenerated: Boolean = false): Long = withContext(Dispatchers.IO) {
         val note = NoteEntity(
             title = title,
             content = content,
             aiSummary = aiSummary,
             isAiGenerated = isAiGenerated
         )
-        return noteDao.insertNote(note)
+        noteDao.insertNote(note)
     }
 
-    suspend fun deleteNote(note: NoteEntity) {
+    suspend fun updateNote(note: NoteEntity) = withContext(Dispatchers.IO) {
+        val updatedNote = note.copy(updatedAt = System.currentTimeMillis())
+        noteDao.updateNote(updatedNote)
+    }
+
+    suspend fun deleteNote(note: NoteEntity) = withContext(Dispatchers.IO) {
         noteDao.deleteNote(note)
     }
 
@@ -63,7 +74,14 @@ class NoteRepository(
                     Result.failure(Exception("Gemini trả về phản hồi rỗng"))
                 }
             } else {
-                Result.failure(Exception("Lỗi API (${response.code()}): ${response.errorBody()?.string()}"))
+                val errorCode = response.code()
+                val errorMsg = when (errorCode) {
+                    400 -> "Lỗi 400: Yêu cầu không hợp lệ (Bad Request)"
+                    403 -> "Lỗi 403: API Key không hợp lệ hoặc bị từ chối truy cập"
+                    429 -> "Lỗi 429: Quá giới hạn tần suất gọi API (Rate Limit Exceeded)"
+                    else -> "Lỗi HTTP $errorCode: ${response.errorBody()?.string()}"
+                }
+                Result.failure(Exception(errorMsg))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -96,7 +114,14 @@ class NoteRepository(
                     Result.failure(Exception("Gemini Vision trả về phản hồi rỗng"))
                 }
             } else {
-                Result.failure(Exception("Lỗi Vision API (${response.code()}): ${response.errorBody()?.string()}"))
+                val errorCode = response.code()
+                val errorMsg = when (errorCode) {
+                    400 -> "Lỗi 400: Hình ảnh/dữ liệu không định dạng đúng"
+                    403 -> "Lỗi 403: API Key Vision từ chối truy cập"
+                    429 -> "Lỗi 429: Quá giới hạn lượt xử lý hình ảnh"
+                    else -> "Lỗi Vision API ($errorCode): ${response.errorBody()?.string()}"
+                }
+                Result.failure(Exception(errorMsg))
             }
         } catch (e: Exception) {
             Result.failure(e)

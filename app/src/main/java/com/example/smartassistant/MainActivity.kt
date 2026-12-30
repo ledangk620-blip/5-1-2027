@@ -1,6 +1,9 @@
 package com.example.smartassistant
 
+import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -10,9 +13,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.smartassistant.databinding.ActivityMainBinding
+import com.example.smartassistant.ui.activity.NoteDetailActivity
 import com.example.smartassistant.ui.adapter.NoteAdapter
-import com.example.smartassistant.ui.state.NoteUiState
 import com.example.smartassistant.ui.viewmodel.NoteViewModel
+import com.example.smartassistant.util.NetworkUtils
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -28,60 +32,61 @@ class MainActivity : AppCompatActivity() {
 
         setupRecyclerView()
         setupListeners()
+        checkNetworkState()
         observeViewModel()
     }
 
-    private fun setupRecyclerView() {
-        adapter = NoteAdapter { note ->
-            viewModel.deleteNote(note)
-            Toast.makeText(this, "Đã xóa ghi chú", Toast.LENGTH_SHORT).show()
+    override fun onResume() {
+        super.onResume()
+        checkNetworkState()
+    }
+
+    private fun checkNetworkState() {
+        val isConnected = NetworkUtils.isNetworkAvailable(this)
+        if (!isConnected) {
+            binding.tvNetworkStatus.visibility = View.VISIBLE
+        } else {
+            binding.tvNetworkStatus.visibility = View.GONE
         }
+    }
+
+    private fun setupRecyclerView() {
+        adapter = NoteAdapter(
+            onItemClick = { note ->
+                val intent = Intent(this, NoteDetailActivity::class.java).apply {
+                    putExtra(NoteDetailActivity.EXTRA_NOTE, note)
+                }
+                startActivity(intent)
+            },
+            onDeleteClick = { note ->
+                viewModel.deleteNote(note)
+                Toast.makeText(this, "Đã xóa ghi chú: ${note.title}", Toast.LENGTH_SHORT).show()
+            }
+        )
         binding.rvNotes.layoutManager = LinearLayoutManager(this)
         binding.rvNotes.adapter = adapter
     }
 
     private fun setupListeners() {
-        binding.btnAskAi.setOnClickListener {
-            val prompt = binding.etPrompt.text?.toString().orEmpty()
-            viewModel.generateWithAi(prompt)
+        binding.fabAddNote.setOnClickListener {
+            val intent = Intent(this, NoteDetailActivity::class.java)
+            startActivity(intent)
         }
+
+        binding.etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                viewModel.setSearchQuery(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
     }
 
     private fun observeViewModel() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    viewModel.allNotes.collect { notes ->
-                        adapter.submitList(notes)
-                    }
-                }
-
-                launch {
-                    viewModel.uiState.collect { state ->
-                        when (state) {
-                            is NoteUiState.Idle -> {
-                                binding.progressBar.visibility = View.GONE
-                                binding.btnAskAi.isEnabled = true
-                            }
-                            is NoteUiState.Loading -> {
-                                binding.progressBar.visibility = View.VISIBLE
-                                binding.btnAskAi.isEnabled = false
-                            }
-                            is NoteUiState.Success -> {
-                                binding.progressBar.visibility = View.GONE
-                                binding.btnAskAi.isEnabled = true
-                                binding.etPrompt.setText("")
-                                Toast.makeText(this@MainActivity, "Tạo thành công: ${state.message.take(40)}...", Toast.LENGTH_LONG).show()
-                                viewModel.resetUiState()
-                            }
-                            is NoteUiState.Error -> {
-                                binding.progressBar.visibility = View.GONE
-                                binding.btnAskAi.isEnabled = true
-                                Toast.makeText(this@MainActivity, state.errorMessage, Toast.LENGTH_LONG).show()
-                                viewModel.resetUiState()
-                            }
-                        }
-                    }
+                viewModel.allNotes.collect { notes ->
+                    adapter.submitList(notes)
                 }
             }
         }

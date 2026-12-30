@@ -13,6 +13,7 @@ import java.util.Date
 import java.util.Locale
 
 class NoteAdapter(
+    private val onItemClick: (NoteEntity) -> Unit,
     private val onDeleteClick: (NoteEntity) -> Unit
 ) : ListAdapter<NoteEntity, NoteAdapter.NoteViewHolder>(NoteDiffCallback()) {
 
@@ -31,12 +32,16 @@ class NoteAdapter(
             binding.tvContent.text = note.content
 
             val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-            binding.tvDate.text = dateFormat.format(Date(note.createdAt))
+            binding.tvDate.text = dateFormat.format(Date(note.updatedAt))
 
-            if (note.isAiGenerated) {
+            if (note.isAiGenerated || !note.aiSummary.isNullOrBlank()) {
                 binding.tvAiBadge.visibility = View.VISIBLE
             } else {
                 binding.tvAiBadge.visibility = View.GONE
+            }
+
+            binding.root.setOnClickListener {
+                onItemClick(note)
             }
 
             binding.btnDelete.setOnClickListener {
