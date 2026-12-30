@@ -1,6 +1,5 @@
 package com.example.smartassistant.ui.activity
 
-import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -9,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -19,6 +19,7 @@ import com.example.smartassistant.ui.state.NoteUiState
 import com.example.smartassistant.ui.viewmodel.NoteViewModel
 import com.example.smartassistant.util.ImageUtils
 import kotlinx.coroutines.launch
+import java.io.File
 
 class NoteDetailActivity : AppCompatActivity() {
 
@@ -27,6 +28,7 @@ class NoteDetailActivity : AppCompatActivity() {
 
     private var currentNote: NoteEntity? = null
     private var isEditMode = false
+    private var photoUri: Uri? = null
 
     private val selectImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
@@ -39,10 +41,15 @@ class NoteDetailActivity : AppCompatActivity() {
         }
     }
 
-    private val takePhotoLauncher = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap: Bitmap? ->
-        if (bitmap != null) {
-            val base64 = ImageUtils.bitmapToBase64(bitmap)
-            viewModel.generateFromImage(getString(R.string.prompt_ocr), base64)
+    private val takePhotoLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success: Boolean ->
+        val currentUri = photoUri
+        if (success && (currentUri != null)) {
+            val base64 = ImageUtils.uriToBase64(this, currentUri)
+            if (base64 != null) {
+                viewModel.generateFromImage(getString(R.string.prompt_ocr), base64)
+            } else {
+                Toast.makeText(this, getString(R.string.msg_no_image_data), Toast.LENGTH_SHORT).show()
+            }
         } else {
             Toast.makeText(this, getString(R.string.msg_no_camera_data), Toast.LENGTH_SHORT).show()
         }
@@ -56,6 +63,15 @@ class NoteDetailActivity : AppCompatActivity() {
         checkIntentData()
         setupListeners()
         observeViewModel()
+    }
+
+    private fun createImageUri(): Uri {
+        val imageFile = File(cacheDir, "captured_photo_${System.currentTimeMillis()}.jpg")
+        return FileProvider.getUriForFile(
+            this,
+            "${applicationContext.packageName}.fileprovider",
+            imageFile,
+        )
     }
 
     private fun checkIntentData() {
@@ -94,7 +110,14 @@ class NoteDetailActivity : AppCompatActivity() {
         }
 
         binding.btnTakePhoto.setOnClickListener {
-            takePhotoLauncher.launch(null)
+            try {
+                val uri = createImageUri()
+                photoUri = uri
+                takePhotoLauncher.launch(uri)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(this, getString(R.string.msg_no_camera_data), Toast.LENGTH_SHORT).show()
+            }
         }
 
         binding.btnSave.setOnClickListener {
