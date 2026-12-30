@@ -1,5 +1,6 @@
 package com.example.smartassistant.ui.activity
 
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -17,7 +18,6 @@ import com.example.smartassistant.data.local.entity.NoteEntity
 import com.example.smartassistant.databinding.ActivityNoteDetailBinding
 import com.example.smartassistant.ui.state.NoteUiState
 import com.example.smartassistant.ui.viewmodel.NoteViewModel
-import com.example.smartassistant.util.ImageUtils
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -32,11 +32,17 @@ class NoteDetailActivity : AppCompatActivity() {
 
     private val selectImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
-            val mimeType = ImageUtils.getMimeType(this, it)
-            val base64 = ImageUtils.uriToBase64(this, it)
-            if (base64 != null) {
-                viewModel.generateFromImage(getString(R.string.prompt_ocr), base64, mimeType)
-            } else {
+            try {
+                val inputStream = contentResolver.openInputStream(it)
+                val bitmap = BitmapFactory.decodeStream(inputStream)
+                inputStream?.close()
+                if (bitmap != null) {
+                    viewModel.generateFromBitmap(getString(R.string.prompt_ocr), bitmap)
+                } else {
+                    Toast.makeText(this, getString(R.string.msg_no_image_data), Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
                 Toast.makeText(this, getString(R.string.msg_no_image_data), Toast.LENGTH_SHORT).show()
             }
         }
@@ -45,10 +51,17 @@ class NoteDetailActivity : AppCompatActivity() {
     private val takePhotoLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success: Boolean ->
         val currentUri = photoUri
         if (success && (currentUri != null)) {
-            val base64 = ImageUtils.uriToBase64(this, currentUri)
-            if (base64 != null) {
-                viewModel.generateFromImage(getString(R.string.prompt_ocr), base64, "image/jpeg")
-            } else {
+            try {
+                val inputStream = contentResolver.openInputStream(currentUri)
+                val bitmap = BitmapFactory.decodeStream(inputStream)
+                inputStream?.close()
+                if (bitmap != null) {
+                    viewModel.generateFromBitmap(getString(R.string.prompt_ocr), bitmap)
+                } else {
+                    Toast.makeText(this, getString(R.string.msg_no_image_data), Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
                 Toast.makeText(this, getString(R.string.msg_no_image_data), Toast.LENGTH_SHORT).show()
             }
         } else {

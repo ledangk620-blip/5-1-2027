@@ -1,6 +1,7 @@
 package com.example.smartassistant.ui.viewmodel
 
 import android.app.Application
+import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartassistant.data.local.AppDatabase
@@ -69,10 +70,10 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun generateFromImage(prompt: String, base64Image: String, mimeType: String = "image/jpeg") {
+    fun generateFromBitmap(prompt: String, bitmap: Bitmap) {
         viewModelScope.launch {
             _uiState.value = NoteUiState.Loading
-            val result = repository.generateMultimodalContent(prompt, base64Image, mimeType)
+            val result = repository.generateMultimodalBitmap(prompt, bitmap)
             result.onSuccess { aiResultText ->
                 _uiState.value = NoteUiState.Success(aiResultText)
             }.onFailure { exception ->

@@ -1,12 +1,12 @@
 package com.example.smartassistant.data.repository
 
+import android.graphics.Bitmap
+import com.example.smartassistant.BuildConfig
 import com.example.smartassistant.data.local.dao.NoteDao
 import com.example.smartassistant.data.local.entity.NoteEntity
-import com.example.smartassistant.data.model.Content
-import com.example.smartassistant.data.model.GeminiRequest
-import com.example.smartassistant.data.model.InlineData
-import com.example.smartassistant.data.model.Part
 import com.example.smartassistant.data.remote.GeminiApiService
+import com.google.ai.client.generativeai.GenerativeModel
+import com.google.ai.client.generativeai.type.content
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -15,6 +15,13 @@ class NoteRepository(
     private val noteDao: NoteDao,
     private val apiService: GeminiApiService
 ) {
+
+    private val generativeModel by lazy {
+        GenerativeModel(
+            modelName = BuildConfig.GEMINI_MODEL.ifBlank { "gemini-1.5-flash" },
+            apiKey = BuildConfig.GEMINI_API_KEY
+        )
+    }
 
     val allNotes: Flow<List<NoteEntity>> = noteDao.getAllNotes()
 
@@ -46,81 +53,33 @@ class NoteRepository(
     suspend fun generateAiContent(prompt: String): Result<String> = withContext(Dispatchers.IO) {
         try {
             val systemPrompt = "Bạn là trợ lý AI chuyên nghiệp về thực đơn nhà hàng. $prompt"
-            val request = GeminiRequest(
-                contents = listOf(
-                    Content(parts = listOf(Part(text = systemPrompt)))
-                )
-            )
-
-            val response = apiService.generateContent(request = request)
-            if (response.isSuccessful) {
-                val resultText = response.body()
-                    ?.candidates
-                    ?.firstOrNull()
-                    ?.content
-                    ?.parts
-                    ?.firstOrNull()
-                    ?.text
-
-                if (!resultText.isNullOrBlank()) {
-                    Result.success(resultText)
-                } else {
-                    Result.failure(Exception("Gemini trả về phản hồi rỗng"))
-                }
+            val response = generativeModel.generateContent(systemPrompt)
+            val resultText = response.text
+            if (!resultText.isNullOrBlank()) {
+                Result.success(resultText)
             } else {
-                val errorCode = response.code()
-                val errorBody = response.errorBody()?.string()
-                val errorMsg = when (errorCode) {
-                    400 -> "Lỗi 400 (Bad Request): $errorBody"
-                    403 -> "Lỗi 403: API Key không hợp lệ hoặc bị từ chối truy cập"
-                    429 -> "Lỗi 429: Quá giới hạn tần suất gọi API (Rate Limit Exceeded)"
-                    else -> "Lỗi HTTP $errorCode: $errorBody"
-                }
-                Result.failure(Exception(errorMsg))
+                Result.failure(Exception("Gemini trả về phản hồi rỗng"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(Exception("Lỗi Gemini AI: ${e.localizedMessage}"))
         }
     }
 
-    suspend fun generateMultimodalContent(prompt: String, imageBase64: String, mimeType: String = "image/jpeg"): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun generateMultimodalBitmap(prompt: String, bitmap: Bitmap): Result<String> = withContext(Dispatchers.IO) {
         try {
-            val parts = listOf(
-                Part(text = prompt),
-                Part(inlineData = InlineData(mimeType = mimeType, data = imageBase64))
-            )
-            val request = GeminiRequest(
-                contents = listOf(Content(parts = parts))
-            )
-
-            val response = apiService.generateContent(request = request)
-            if (response.isSuccessful) {
-                val resultText = response.body()
-                    ?.candidates
-                    ?.firstOrNull()
-                    ?.content
-                    ?.parts
-                    ?.firstOrNull()
-                    ?.text
-
-                if (!resultText.isNullOrBlank()) {
-                    Result.success(resultText)
-                } else {
-                    Result.failure(Exception("Gemini Vision trả về phản hồi rỗng"))
-                }
+            val inputContent = content {
+                image(bitmap)
+                text(prompt)
+            }
+            val response = generativeModel.generateContent(inputContent)
+            val resultText = response.text
+            if (!resultText.isNullOrBlank()) {
+                Result.success(resultText)
             } else {
-                val errorCode = response.code()
-                val errorBody = response.errorBody()?.string()
-                val errorMsg = when (errorCode) {
-                    400 -> "Lỗi 400: $errorBody"
-                    403 -> "Lỗi 403: API Key Vision từ chối truy cập"
-                    429 -> "Lỗi 429: Quá giới hạn lượt xử lý hình ảnh"
-                    else -> "Lỗi Vision API ($errorCode): $errorBody"
-                }
-                Result.failure(Exception(errorMsg))
+                Result.failure(Exception("Gemini Vision trả về phản hồi rỗng"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(Exception("Lỗi Vision API: ${e.localizedMessage}"))
         }
     }
 }
