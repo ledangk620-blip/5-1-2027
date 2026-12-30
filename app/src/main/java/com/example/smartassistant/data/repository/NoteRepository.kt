@@ -6,7 +6,6 @@ import com.example.smartassistant.data.model.Content
 import com.example.smartassistant.data.model.GeminiRequest
 import com.example.smartassistant.data.model.InlineData
 import com.example.smartassistant.data.model.Part
-import com.example.smartassistant.data.model.SystemInstruction
 import com.example.smartassistant.data.remote.GeminiApiService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -46,16 +45,11 @@ class NoteRepository(
 
     suspend fun generateAiContent(prompt: String): Result<String> = withContext(Dispatchers.IO) {
         try {
-            val systemInstruction = SystemInstruction(
-                parts = listOf(
-                    Part(text = "Bạn là trợ lý học tập cá nhân thông minh. Trả lời bằng tiếng Việt ngắn gọn, súc tích và chính xác.")
-                )
-            )
+            val systemPrompt = "Bạn là trợ lý AI chuyên nghiệp về thực đơn nhà hàng. $prompt"
             val request = GeminiRequest(
                 contents = listOf(
-                    Content(parts = listOf(Part(text = prompt)))
-                ),
-                systemInstruction = systemInstruction
+                    Content(parts = listOf(Part(text = systemPrompt)))
+                )
             )
 
             val response = apiService.generateContent(request = request)
@@ -75,11 +69,12 @@ class NoteRepository(
                 }
             } else {
                 val errorCode = response.code()
+                val errorBody = response.errorBody()?.string()
                 val errorMsg = when (errorCode) {
-                    400 -> "Lỗi 400: Yêu cầu không hợp lệ (Bad Request)"
+                    400 -> "Lỗi 400 (Bad Request): $errorBody"
                     403 -> "Lỗi 403: API Key không hợp lệ hoặc bị từ chối truy cập"
                     429 -> "Lỗi 429: Quá giới hạn tần suất gọi API (Rate Limit Exceeded)"
-                    else -> "Lỗi HTTP $errorCode: ${response.errorBody()?.string()}"
+                    else -> "Lỗi HTTP $errorCode: $errorBody"
                 }
                 Result.failure(Exception(errorMsg))
             }
@@ -115,11 +110,12 @@ class NoteRepository(
                 }
             } else {
                 val errorCode = response.code()
+                val errorBody = response.errorBody()?.string()
                 val errorMsg = when (errorCode) {
-                    400 -> "Lỗi 400: Hình ảnh/dữ liệu không định dạng đúng"
+                    400 -> "Lỗi 400: $errorBody"
                     403 -> "Lỗi 403: API Key Vision từ chối truy cập"
                     429 -> "Lỗi 429: Quá giới hạn lượt xử lý hình ảnh"
-                    else -> "Lỗi Vision API ($errorCode): ${response.errorBody()?.string()}"
+                    else -> "Lỗi Vision API ($errorCode): $errorBody"
                 }
                 Result.failure(Exception(errorMsg))
             }

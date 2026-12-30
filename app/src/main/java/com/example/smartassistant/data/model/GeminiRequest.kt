@@ -4,9 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class GeminiRequest(
     @SerializedName("contents")
-    val contents: List<Content>,
-    @SerializedName("systemInstruction")
-    val systemInstruction: SystemInstruction? = null
+    val contents: List<Content>
 )
 
 data class Content(
@@ -28,9 +26,4 @@ data class InlineData(
     val mimeType: String,
     @SerializedName("data")
     val data: String
-)
-
-data class SystemInstruction(
-    @SerializedName("parts")
-    val parts: List<Part>
 )
