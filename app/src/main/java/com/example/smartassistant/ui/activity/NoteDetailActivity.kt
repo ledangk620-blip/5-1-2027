@@ -1,9 +1,11 @@
 package com.example.smartassistant.ui.activity
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,12 +41,16 @@ class NoteDetailActivity : AppCompatActivity() {
         }
     }
 
-    private val takePhotoLauncher = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap: Bitmap? ->
-        bitmap?.let {
-            val base64 = ImageUtils.bitmapToBase64(it)
-            viewModel.generateFromImage(getString(R.string.prompt_ocr), base64)
-        } ?: run {
-            Toast.makeText(this, getString(R.string.msg_no_camera_data), Toast.LENGTH_SHORT).show()
+    private val takePhotoLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            @Suppress("DEPRECATION")
+            val bitmap = result.data?.extras?.get("data") as? Bitmap
+            if (bitmap != null) {
+                val base64 = ImageUtils.bitmapToBase64(bitmap)
+                viewModel.generateFromImage(getString(R.string.prompt_ocr), base64)
+            } else {
+                Toast.makeText(this, getString(R.string.msg_no_camera_data), Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -94,7 +100,16 @@ class NoteDetailActivity : AppCompatActivity() {
         }
 
         binding.btnTakePhoto.setOnClickListener {
-            takePhotoLauncher.launch(null)
+            val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                putExtra("android.intent.extras.CAMERA_FACING", 1)
+                putExtra("android.intent.extras.LENS_FACING_FRONT", 1)
+                putExtra("useFrontCamera", true)
+            }
+            try {
+                takePhotoLauncher.launch(cameraIntent)
+            } catch (_: Exception) {
+                Toast.makeText(this, getString(R.string.msg_no_camera_data), Toast.LENGTH_SHORT).show()
+            }
         }
 
         binding.btnSave.setOnClickListener {
