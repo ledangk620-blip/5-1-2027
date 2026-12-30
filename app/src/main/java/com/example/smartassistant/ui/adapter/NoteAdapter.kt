@@ -31,8 +31,15 @@ class NoteAdapter(
             binding.tvTitle.text = note.title
             binding.tvContent.text = note.content
 
-            val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+            val dateFormat = SimpleDateFormat("🕒 dd/MM/yyyy HH:mm", Locale.getDefault())
             binding.tvDate.text = dateFormat.format(Date(note.updatedAt))
+
+            if (!note.aiSummary.isNullOrBlank()) {
+                binding.layoutAiSummary.visibility = View.VISIBLE
+                binding.tvAiSummary.text = note.aiSummary
+            } else {
+                binding.layoutAiSummary.visibility = View.GONE
+            }
 
             if (note.isAiGenerated || !note.aiSummary.isNullOrBlank()) {
                 binding.tvAiBadge.visibility = View.VISIBLE

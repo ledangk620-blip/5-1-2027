@@ -7,6 +7,7 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -59,8 +60,15 @@ class MainActivity : AppCompatActivity() {
                 startActivity(intent)
             },
             onDeleteClick = { note ->
-                viewModel.deleteNote(note)
-                Toast.makeText(this, "Đã xóa ghi chú: ${note.title}", Toast.LENGTH_SHORT).show()
+                AlertDialog.Builder(this)
+                    .setTitle("Xác nhận xóa món ăn")
+                    .setMessage("Bạn có chắc chắn muốn xóa món '${note.title}' khỏi thực đơn?")
+                    .setPositiveButton("Xóa") { _, _ ->
+                        viewModel.deleteNote(note)
+                        Toast.makeText(this, "Đã xóa '${note.title}' khỏi thực đơn", Toast.LENGTH_SHORT).show()
+                    }
+                    .setNegativeButton("Hủy", null)
+                    .show()
             }
         )
         binding.rvNotes.layoutManager = LinearLayoutManager(this)
@@ -87,6 +95,13 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.allNotes.collect { notes ->
                     adapter.submitList(notes)
+                    if (notes.isEmpty()) {
+                        binding.layoutEmptyState.visibility = View.VISIBLE
+                        binding.rvNotes.visibility = View.GONE
+                    } else {
+                        binding.layoutEmptyState.visibility = View.GONE
+                        binding.rvNotes.visibility = View.VISIBLE
+                    }
                 }
             }
         }
