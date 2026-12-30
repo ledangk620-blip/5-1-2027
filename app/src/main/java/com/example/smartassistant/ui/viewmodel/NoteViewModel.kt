@@ -69,10 +69,10 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun generateFromImage(prompt: String, base64Image: String) {
+    fun generateFromImage(prompt: String, base64Image: String, mimeType: String = "image/jpeg") {
         viewModelScope.launch {
             _uiState.value = NoteUiState.Loading
-            val result = repository.generateMultimodalContent(prompt, base64Image)
+            val result = repository.generateMultimodalContent(prompt, base64Image, mimeType)
             result.onSuccess { aiResultText ->
                 _uiState.value = NoteUiState.Success(aiResultText)
             }.onFailure { exception ->

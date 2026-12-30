@@ -32,9 +32,10 @@ class NoteDetailActivity : AppCompatActivity() {
 
     private val selectImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
+            val mimeType = ImageUtils.getMimeType(this, it)
             val base64 = ImageUtils.uriToBase64(this, it)
             if (base64 != null) {
-                viewModel.generateFromImage(getString(R.string.prompt_ocr), base64)
+                viewModel.generateFromImage(getString(R.string.prompt_ocr), base64, mimeType)
             } else {
                 Toast.makeText(this, getString(R.string.msg_no_image_data), Toast.LENGTH_SHORT).show()
             }
@@ -46,7 +47,7 @@ class NoteDetailActivity : AppCompatActivity() {
         if (success && (currentUri != null)) {
             val base64 = ImageUtils.uriToBase64(this, currentUri)
             if (base64 != null) {
-                viewModel.generateFromImage(getString(R.string.prompt_ocr), base64)
+                viewModel.generateFromImage(getString(R.string.prompt_ocr), base64, "image/jpeg")
             } else {
                 Toast.makeText(this, getString(R.string.msg_no_image_data), Toast.LENGTH_SHORT).show()
             }
