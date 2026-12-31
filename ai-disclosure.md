@@ -1,4 +1,4 @@
-# AI Disclosure Log (Báo Cáo Sử Dụng AI) — Smart Restaurant Menu Assistant
+# AI Disclosure Log (Báo Cáo Sử Dụng AI) — Smart Medicine Reminder
 
 **Môn học:** Phát triển Ứng dụng Di động Tích hợp AI (Mobile App) — VLSC  
 **Mốc nộp:** Buổi 14 (Hồ sơ tổng hợp 60% điểm)  
@@ -9,21 +9,21 @@
 
 | Công cụ AI | Mục đích sử dụng | Phạm vi áp dụng | Người thực hiện |
 | :--- | :--- | :--- | :--- |
-| **Google Gemini 1.5 Flash (API)** | Tích hợp tính năng AI tư vấn thực đơn & đọc ảnh menu | Gợi ý món ăn, tóm tắt thành phần, tạo bài viết mô tả món ăn & đọc chữ từ ảnh menu | Cả nhóm (đặc biệt: AI Engineer) |
-| **Android Studio AI / Copilot** | Hỗ trợ gợi ý cú pháp Kotlin, thiết kế khung MVVM & Room DB | Xây dựng các Data Class, DAO, ViewModel và Adapter | Cả nhóm |
+| **Google Gemini 1.5 Flash (API)** | Tích hợp tính năng AI tư vấn thuốc & đọc ảnh đơn thuốc | Tư vấn liều dùng, tóm tắt lưu ý thuốc & trích xuất chữ từ ảnh đơn thuốc | Cả nhóm (đặc biệt: AI Engineer) |
+| **Android Studio AI / Copilot** | Hỗ trợ gợi ý cú pháp Kotlin, thiết kế khung MVVM, AlarmManager & Room DB | Xây dựng các Data Class, DAO, ViewModel, Receiver và Adapter | Cả nhóm |
 
 ---
 
 ## 2. Chi Tiết Các Tác Vụ Có Sự Hỗ Trợ Của AI
 
 ### **A. Trong Mã Nguồn Ứng Dụng (In-App Generative AI Features):**
-- **Text Processing Flow:** Gửi thông tin tên món ăn/nguyên liệu qua `GeminiApiService` với header `x-goog-api-key` để tạo bài viết giới thiệu hấp dẫn và phân tích dinh dưỡng.
-- **Multimodal Flow:** Hỗ trợ gửi ảnh chụp thực đơn/món ăn (Base64 + FileProvider HD) kèm prompt tới Gemini Multimodal API để trích xuất danh sách món và giá tiền.
+- **Text Processing Flow:** Gửi thông tin tên thuốc qua `GeminiApiService` với header `x-goog-api-key` để tư vấn cách dùng, công dụng và chống chỉ định.
+- **Multimodal Flow:** Hỗ trợ gửi ảnh chụp đơn thuốc/vỏ hộp thuốc (Base64 + FileProvider HD) kèm prompt tới Gemini Multimodal API để trích xuất tên thuốc & liều dùng tự động.
 
 ### **B. Trong Quá Trình Phát Triển (Development Process Assistance):**
 - Gợi ý cấu trúc dự án chuẩn **MVVM (Model - View - ViewModel - Repository)**.
 - Gợi ý định dạng JSON Request/Response cho Gemini REST API (`GeminiRequest`, `GeminiResponse`).
-- Thiết lập Room Database (`@Entity`, `@Dao`, `@Database`) và mã quản lý luồng dữ liệu `Flow<List<NoteEntity>>`.
+- Thiết lập Room Database (`@Entity`, `@Dao`, `@Database`), AlarmManager và mã quản lý luồng dữ liệu `Flow<List<NoteEntity>>`.
 
 ---
 

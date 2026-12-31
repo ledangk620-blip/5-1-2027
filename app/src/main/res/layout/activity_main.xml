@@ -52,7 +52,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:hint="Search món ăn / thực đơn..."
+            android:hint="Tìm kiếm tên thuốc / liều dùng (Search)..."
             app:startIconDrawable="@android:drawable/ic_menu_search">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -76,7 +76,7 @@
             android:textSize="12sp"
             android:visibility="gone" />
 
-        <!-- Menu List Header -->
+        <!-- Medicine List Header -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -99,14 +99,14 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🍲"
+                android:text="💊"
                 android:textSize="48sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Thực đơn hiện tại đang rỗng"
+                android:text="Lịch uống thuốc hôm nay đang rỗng"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -115,7 +115,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Bấm nút (+) ở góc dưới để thêm món ăn mới hoặc dùng AI tư vấn!"
+                android:text="Bấm nút (+) ở góc dưới để thêm lịch nhắc uống thuốc mới hoặc chụp ảnh đơn thuốc!"
                 android:textAlignment="center"
                 android:textColor="?android:attr/textColorSecondary"
                 android:textSize="13sp" />
@@ -134,14 +134,14 @@
 
     </LinearLayout>
 
-    <!-- FAB Add Dish / Menu -->
+    <!-- FAB Add Medicine -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddNote"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="24dp"
-        android:contentDescription="Thêm món ăn mới vào thực đơn"
+        android:contentDescription="Thêm lịch nhắc uống thuốc mới"
         app:srcCompat="@android:drawable/ic_input_add" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

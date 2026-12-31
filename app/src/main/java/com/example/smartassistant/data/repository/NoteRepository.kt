@@ -49,7 +49,7 @@ class NoteRepository(
             return@withContext Result.failure(Exception("Vui lòng điền GEMINI_API_KEY thật trong file local.properties"))
         }
 
-        val systemPrompt = "Bạn là trợ lý AI chuyên nghiệp về thực đơn nhà hàng. $prompt"
+        val systemPrompt = "Bạn là trợ lý AI y tế chuyên nghiệp tư vấn lịch uống thuốc. $prompt"
         val modelsToTry = listOf("gemini-1.5-flash", "gemini-1.5-pro", "gemini-2.0-flash-exp")
 
         var lastException: Exception? = null

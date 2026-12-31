@@ -17,6 +17,7 @@ import com.example.smartassistant.databinding.ActivityMainBinding
 import com.example.smartassistant.ui.activity.NoteDetailActivity
 import com.example.smartassistant.ui.adapter.NoteAdapter
 import com.example.smartassistant.ui.viewmodel.NoteViewModel
+import com.example.smartassistant.util.AlarmScheduler
 import com.example.smartassistant.util.NetworkUtils
 import kotlinx.coroutines.launch
 
@@ -61,15 +62,16 @@ class MainActivity : AppCompatActivity() {
             },
             onDeleteClick = { note ->
                 AlertDialog.Builder(this)
-                    .setTitle("Xác nhận xóa món ăn")
-                    .setMessage("Bạn có chắc chắn muốn xóa món '${note.title}' khỏi thực đơn?")
+                    .setTitle("Xác nhận xóa lịch uống thuốc")
+                    .setMessage("Bạn có chắc chắn muốn xóa thuốc '${note.title}' khỏi danh sách nhắc nhở?")
                     .setPositiveButton("Xóa") { _, _ ->
                         viewModel.deleteNote(note)
-                        Toast.makeText(this, "Đã xóa '${note.title}' khỏi thực đơn", Toast.LENGTH_SHORT).show()
+                        AlarmScheduler.cancelAlarm(this, note.id)
+                        Toast.makeText(this, "Đã xóa lịch uống thuốc: '${note.title}'", Toast.LENGTH_SHORT).show()
                     }
                     .setNegativeButton("Hủy", null)
                     .show()
-            }
+            },
         )
         binding.rvNotes.layoutManager = LinearLayoutManager(this)
         binding.rvNotes.adapter = adapter
