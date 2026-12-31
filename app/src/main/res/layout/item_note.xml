@@ -14,7 +14,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Dish Title & Actions -->
+        <!-- Dòng 1: Tên món Việt + Giá VND + Nút Xóa -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -22,14 +22,27 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tvTitle"
+                android:id="@+id/tvVietnameseName"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                tools:text="🍲 Phở Bò Bún Bò Huế" />
+                tools:text="🍲 Phở Bò Đặc Biệt" />
+
+            <TextView
+                android:id="@+id/tvPriceVnd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="#E8F5E9"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:textColor="#2E7D32"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="💵 55,000 VNĐ" />
 
             <ImageButton
                 android:id="@+id/btnDelete"
@@ -42,18 +55,60 @@
 
         </LinearLayout>
 
-        <!-- Dish Description / Ingredients -->
+        <!-- Dòng 2: Tên Tiếng Anh / Tiếng Hàn -->
         <TextView
-            android:id="@+id/tvContent"
+            android:id="@+id/tvForeignName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="#616161"
+            android:textSize="13sp"
+            android:textStyle="italic"
+            android:visibility="gone"
+            tools:text="🌐 English: Special Beef Noodle | Korean: 쌀국수"
+            tools:visibility="visible" />
+
+        <!-- Dòng 3: Mô tả ngắn món ăn -->
+        <TextView
+            android:id="@+id/tvShortDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="3dp"
             android:textColor="?android:attr/textColorSecondary"
             android:textSize="14sp"
-            tools:text="• Tên Việt: Phở Bò\n• English: Beef Noodle Soup\n• Hàn: 쌀국수 (Ssal-guk-su)\n• Giá: 55,000 VNĐ" />
+            tools:text="Món phở bò tái nạm nấu theo công thức truyền thống, nước dùng hầm xương 12 tiếng." />
 
-        <!-- AI Summary / Suggestions Container -->
+        <!-- Dòng 4: Thành phần dự kiến -->
+        <LinearLayout
+            android:id="@+id/layoutIngredients"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🥗 Thành phần: "
+                android:textColor="#33691E"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvIngredients"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="#558B2F"
+                android:textSize="13sp"
+                tools:text="Bánh phở, thịt bò tái, nạm, hành tây, rau thơm" />
+
+        </LinearLayout>
+
+        <!-- Dòng 5: Khung Gợi ý / Tóm tắt từ Gemini AI -->
         <LinearLayout
             android:id="@+id/layoutAiSummary"
             android:layout_width="match_parent"
@@ -68,7 +123,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="💡 Gợi ý &amp; Mô tả từ Gemini AI:"
+                android:text="💡 Trợ lý AI Gemini nhận xét &amp; gợi ý:"
                 android:textColor="#6A1B9A"
                 android:textSize="12sp"
                 android:textStyle="bold" />
