@@ -18,8 +18,12 @@ import com.example.smartassistant.data.local.entity.NoteEntity
 import com.example.smartassistant.databinding.ActivityNoteDetailBinding
 import com.example.smartassistant.ui.state.NoteUiState
 import com.example.smartassistant.ui.viewmodel.NoteViewModel
+import com.example.smartassistant.util.AlarmScheduler
 import kotlinx.coroutines.launch
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class NoteDetailActivity : AppCompatActivity() {
 
@@ -111,12 +115,17 @@ class NoteDetailActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         binding.btnSummarize.setOnClickListener {
-            val content = binding.etContent.text?.toString().orEmpty()
-            if (content.isNotBlank()) {
-                viewModel.generateWithAi(getString(R.string.prompt_summarize_prefix, content))
-            } else {
-                Toast.makeText(this, getString(R.string.msg_input_content_required), Toast.LENGTH_SHORT).show()
+            val title = binding.etTitle.text?.toString().orEmpty().trim()
+            val content = binding.etContent.text?.toString().orEmpty().trim()
+
+            val textToConsult = when {
+                content.isNotBlank() && title.isNotBlank() -> "Tên thuốc: $title. Triệu chứng/Mô tả: $content"
+                content.isNotBlank() -> content
+                title.isNotBlank() -> title
+                else -> "Tư vấn các loại thuốc phổ biến và lời khuyên y tế tổng quát khi bị đau đầu, cảm sốt hoặc đau bụng."
             }
+
+            viewModel.generateWithAi(getString(R.string.prompt_summarize_prefix, textToConsult))
         }
 
         binding.btnSelectImage.setOnClickListener {
@@ -135,13 +144,16 @@ class NoteDetailActivity : AppCompatActivity() {
         }
 
         binding.btnSave.setOnClickListener {
-            val title = binding.etTitle.text?.toString().orEmpty().trim()
-            val content = binding.etContent.text?.toString().orEmpty().trim()
+            var title = binding.etTitle.text?.toString().orEmpty().trim()
+            var content = binding.etContent.text?.toString().orEmpty().trim()
             val aiSummary = binding.tvAiResult.text?.toString()
 
-            if (title.isBlank() || content.isBlank()) {
-                Toast.makeText(this, getString(R.string.msg_input_required), Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+            val timeFormat = SimpleDateFormat("HH:mm dd/MM", Locale.getDefault())
+            if (title.isBlank()) {
+                title = "Thuốc nhắc nhở (${timeFormat.format(Date())})"
+            }
+            if (content.isBlank()) {
+                content = if (!aiSummary.isNullOrBlank()) aiSummary else "Uống theo chỉ định của bác sĩ."
             }
 
             val noteToUpdate = currentNote
@@ -157,6 +169,10 @@ class NoteDetailActivity : AppCompatActivity() {
                 viewModel.addManualNote(title, content, aiSummary)
                 Toast.makeText(this, getString(R.string.msg_note_saved), Toast.LENGTH_SHORT).show()
             }
+
+            val noteId = currentNote?.id ?: System.currentTimeMillis()
+            AlarmScheduler.scheduleAlarm(this, noteId, title, content, 8, 0)
+
             finish()
         }
     }
@@ -187,7 +203,10 @@ class NoteDetailActivity : AppCompatActivity() {
                             binding.tvAiResult.text = state.message
 
                             if (binding.etTitle.text.isNullOrBlank()) {
-                                binding.etTitle.setText(getString(R.string.title_ai_prefix, state.message.take(20)))
+                                binding.etTitle.setText(getString(R.string.title_ai_prefix, state.message.take(15)))
+                            }
+                            if (binding.etContent.text.isNullOrBlank()) {
+                                binding.etContent.setText(state.message)
                             }
                         }
                         is NoteUiState.Error -> {
