@@ -2,7 +2,7 @@
 
 ## Slide 1: Trang tiêu đề
 - Đề tài: Ứng Dụng Quản Lý Lịch Uống Thuốc & Trợ Lý Tư Vấn Sức Khỏe AI
-- Nhóm sinh viên thực hiện & MSSV
+- Sinh viên thực hiện: Lê Nguyễn Đăng Khoa — MSSV: 2500112301
 - Giảng viên hướng dẫn môn AI Mobile App - VLSC
 
 ## Slide 2: Đặt vấn đề & Bài toán giải quyết

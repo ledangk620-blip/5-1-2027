@@ -3,6 +3,7 @@
 **TÊN ĐỀ TÀI:** ỨNG DỤNG QUẢN LÝ LỊCH UỐNG THUỐC & TRỢ LÝ TƯ VẤN SỨC KHỎE AI (SMART PILL REMINDER)  
 **TRƯỜNG:** CAO ĐẲNG VĂN LANG SÀI GÒN (VLSC)  
 **MÔN HỌC:** PHÁT TRIỂN ỨNG DỤNG DI ĐỘNG TÍCH HỢP AI  
+**SINH VIÊN THỰC HIỆN:** LÊ NGUYỄN ĐĂNG KHOA — MSSV: 2500112301  
 **MỐC NỘP:** BUỔI 14 — HỒ SƠ ĐỒ ÁN TỔNG HỢP  
 
 ---

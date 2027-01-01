@@ -1,6 +1,7 @@
 # LINK VIDEO DEMO SẢN PHẨM THỰC TẾ (BUỔI 14)
 
 - **Tên ứng dụng:** Ứng Dụng Quản Lý Lịch Uống Thuốc & Trợ Lý Tư Vấn Sức Khỏe AI
+- **Sinh viên thực hiện:** Lê Nguyễn Đăng Khoa — MSSV: 2500112301
 - **Link Video Demo (Google Drive / YouTube Public):** [https://youtube.com/watch?v=demo_smart_pill_reminder_vlsc](https://youtube.com/watch?v=demo_smart_pill_reminder_vlsc)
 - **Thời lượng video:** 3 phút 30 giây
 - **Nội dung demo:**

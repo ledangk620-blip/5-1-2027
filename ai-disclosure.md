@@ -1,6 +1,7 @@
 # AI Disclosure Log (Báo Cáo Sử Dụng AI) — Ứng Dụng Quản Lý Lịch Uống Thuốc
 
 **Môn học:** Phát triển Ứng dụng Di động Tích hợp AI (Mobile App) — VLSC  
+**Sinh viên thực hiện:** Lê Nguyễn Đăng Khoa — MSSV: 2500112301  
 **Mốc nộp:** Buổi 14 (Hồ sơ tổng hợp 60% điểm)  
 
 ---
@@ -9,8 +10,8 @@
 
 | Công cụ AI | Mục đích sử dụng | Phạm vi áp dụng | Người thực hiện |
 | :--- | :--- | :--- | :--- |
-| **Google Gemini 1.5 Flash (API)** | Tích hợp tính năng AI tư vấn sử dụng thuốc & đọc đơn thuốc từ ảnh chụp | Tư vấn liều dùng, cảnh báo tương tác thuốc, tóm tắt chỉ định bác sĩ & đọc chữ từ ảnh đơn thuốc (OCR) | Cả nhóm (đặc biệt: AI Engineer) |
-| **Android Studio AI / Copilot** | Hỗ trợ gợi ý cú pháp Kotlin, thiết kế khung MVVM & Room DB & AlarmManager | Xây dựng các Data Class, DAO, ViewModel, AlarmScheduler và Notification Receiver | Cả nhóm |
+| **Google Gemini 1.5 Flash (API)** | Tích hợp tính năng AI tư vấn sử dụng thuốc & đọc đơn thuốc từ ảnh chụp | Tư vấn liều dùng, cảnh báo tương tác thuốc, tóm tắt chỉ định bác sĩ & đọc chữ từ ảnh đơn thuốc (OCR) | Lê Nguyễn Đăng Khoa (2500112301) |
+| **Android Studio AI / Copilot** | Hỗ trợ gợi ý cú pháp Kotlin, thiết kế khung MVVM & Room DB & AlarmManager | Xây dựng các Data Class, DAO, ViewModel, AlarmScheduler và Notification Receiver | Lê Nguyễn Đăng Khoa (2500112301) |
 
 ---
 
@@ -33,4 +34,4 @@
    - Tuyệt đối không hardcode khóa `GEMINI_API_KEY` vào mã nguồn hoặc push lên GitHub.
    - Khóa được đọc tự động từ `local.properties` (được loại trừ qua `.gitignore`) đưa vào `BuildConfig.GEMINI_API_KEY`.
 2. **Kiểm tra Mã Nguồn:**
-   - Toàn bộ đoạn mã do AI gợi ý đã được thành viên nhóm review, chỉnh sửa và kiểm thử biên dịch thành công 100%.
+   - Toàn bộ đoạn mã do AI gợi ý đã được sinh viên Lê Nguyễn Đăng Khoa (2500112301) review, chỉnh sửa và kiểm thử biên dịch thành công 100%.

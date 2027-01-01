@@ -2,6 +2,7 @@
 
 **Trường:** Cao đẳng Văn Lang Sài Gòn (VLSC)  
 **Môn học:** Phát triển Ứng dụng Di động Tích hợp AI  
+**Sinh viên thực hiện:** Lê Nguyễn Đăng Khoa — MSSV: 2500112301  
 **Mốc nộp:** Buổi 14 — Nộp hồ sơ đồ án nhóm (Chiếm 60% tổng điểm kết thúc môn)  
 **Link Repository GitHub Public:** [https://github.com/ledangk620-blip/5-1-2027](https://github.com/ledangk620-blip/5-1-2027)  
 
@@ -25,10 +26,10 @@ Dự án được phân chia nhiệm vụ theo mô hình **Vertical Slicing (Lá
 
 | STT | Họ và Tên | MSSV | Vai Trò (Vertical Slicing) | Nhánh Git | Trách Nhiệm Chi Tiết |
 | :---: | :--- | :---: | :--- | :---: | :--- |
-| **1** | **[Họ tên Trưởng nhóm]** | `[MSSV]` | **Tech Lead / System Architecture** | `feature/architecture` | • Định hướng kiến trúc MVVM, thiết lập Gradle Version Catalog, KSP, AlarmManager & Notification, `.gitignore`, `ai-disclosure.md`. |
-| **2** | **[Họ tên Thành viên 2]** | `[MSSV]` | **AI & Networking Engineer** | `feature/gemini-api` | • Tích hợp Retrofit 2, OkHttp, Header Interceptor (`x-goog-api-key`), Gemini Text & OCR Prescriptions Vision API. |
-| **3** | **[Họ tên Thành viên 3]** | `[MSSV]` | **Room DB & Data Specialist** | `feature/room-db` | • Thiết kế Room CSDL lịch uống thuốc cục bộ (`@Entity`, `@Dao`, `@Database`), Repository Pattern & Offline Cache. |
-| **4** | **[Họ tên Thành viên 4]** | `[MSSV]` | **UI/UX & Quality Assurance (QA)** | `feature/ui-screens` | • Xây dựng giao diện Jetpack/Material 3, ListAdapter + DiffUtil, ViewModel & Kiểm thử 4 kịch bản lỗi. |
+| **1** | **Lê Nguyễn Đăng Khoa** | `2500112301` | **Tech Lead / System Architecture** | `feature/architecture` | • Định hướng kiến trúc MVVM, thiết lập Gradle Version Catalog, KSP, AlarmManager & Notification, `.gitignore`, `ai-disclosure.md`. |
+| **2** | **Lê Nguyễn Đăng Khoa** | `2500112301` | **AI & Networking Engineer** | `feature/gemini-api` | • Tích hợp Retrofit 2, OkHttp, Header Interceptor (`x-goog-api-key`), Gemini Text & OCR Prescriptions Vision API. |
+| **3** | **Lê Nguyễn Đăng Khoa** | `2500112301` | **Room DB & Data Specialist** | `feature/room-db` | • Thiết kế Room CSDL lịch uống thuốc cục bộ (`@Entity`, `@Dao`, `@Database`), Repository Pattern & Offline Cache. |
+| **4** | **Lê Nguyễn Đăng Khoa** | `2500112301` | **UI/UX & Quality Assurance (QA)** | `feature/ui-screens` | • Xây dựng giao diện Jetpack/Material 3, ListAdapter + DiffUtil, ViewModel & Kiểm thử 4 kịch bản lỗi. |
 
 ---
 
