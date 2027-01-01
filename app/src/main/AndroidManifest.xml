@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
@@ -28,7 +29,7 @@
         <activity
             android:name=".ui.activity.NoteDetailActivity"
             android:exported="false"
-            android:label="Chi tiết Lịch uống thuốc"
+            android:label="Chi tiết Đơn Thuốc"
             android:parentActivityName=".MainActivity" />
 
         <receiver

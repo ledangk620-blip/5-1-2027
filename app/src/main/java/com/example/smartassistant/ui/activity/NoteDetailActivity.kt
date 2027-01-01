@@ -1,5 +1,8 @@
 package com.example.smartassistant.ui.activity
 
+import android.Manifest
+import android.app.TimePickerDialog
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
@@ -9,6 +12,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -21,8 +25,7 @@ import com.example.smartassistant.ui.viewmodel.NoteViewModel
 import com.example.smartassistant.util.AlarmScheduler
 import kotlinx.coroutines.launch
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.util.Calendar
 import java.util.Locale
 
 class NoteDetailActivity : AppCompatActivity() {
@@ -33,6 +36,17 @@ class NoteDetailActivity : AppCompatActivity() {
     private var currentNote: NoteEntity? = null
     private var isEditMode = false
     private var photoUri: Uri? = null
+
+    private var selectedHour: Int = -1
+    private var selectedMinute: Int = -1
+
+    private val requestNotificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { isGranted: Boolean ->
+        if (!isGranted) {
+            Toast.makeText(this, "Quyền thông báo bị từ chối. Lịch nhắc sẽ không phát chuông.", Toast.LENGTH_LONG).show()
+        }
+    }
 
     private val selectImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
@@ -78,9 +92,18 @@ class NoteDetailActivity : AppCompatActivity() {
         binding = ActivityNoteDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        checkNotificationPermission()
         checkIntentData()
         setupListeners()
         observeViewModel()
+    }
+
+    private fun checkNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 
     private fun createImageUri(): Uri {
@@ -114,18 +137,31 @@ class NoteDetailActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        binding.btnSetTime.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            val hour = if (selectedHour != -1) selectedHour else calendar[Calendar.HOUR_OF_DAY]
+            val minute = if (selectedMinute != -1) selectedMinute else calendar[Calendar.MINUTE]
+
+            TimePickerDialog(
+                this,
+                { _, hourOfDay, minuteOfHour ->
+                    selectedHour = hourOfDay
+                    selectedMinute = minuteOfHour
+                    val formattedTime = String.format(Locale.getDefault(), "⏰ %02d:%02d", hourOfDay, minuteOfHour)
+                    binding.tvSelectedTime.text = formattedTime
+                },
+                hour,
+                minute,
+                true
+            ).show()
+        }
+
         binding.btnSummarize.setOnClickListener {
-            val title = binding.etTitle.text?.toString().orEmpty().trim()
-            val content = binding.etContent.text?.toString().orEmpty().trim()
+            val content = binding.etContent.text?.toString().orEmpty()
+            val title = binding.etTitle.text?.toString().orEmpty()
+            val promptText = content.ifBlank { title }
 
-            val textToConsult = when {
-                content.isNotBlank() && title.isNotBlank() -> "Tên thuốc: $title. Triệu chứng/Mô tả: $content"
-                content.isNotBlank() -> content
-                title.isNotBlank() -> title
-                else -> "Tư vấn các loại thuốc phổ biến và lời khuyên y tế tổng quát khi bị đau đầu, cảm sốt hoặc đau bụng."
-            }
-
-            viewModel.generateWithAi(getString(R.string.prompt_summarize_prefix, textToConsult))
+            viewModel.generateWithAi(getString(R.string.prompt_summarize_prefix, promptText))
         }
 
         binding.btnSelectImage.setOnClickListener {
@@ -144,35 +180,33 @@ class NoteDetailActivity : AppCompatActivity() {
         }
 
         binding.btnSave.setOnClickListener {
-            var title = binding.etTitle.text?.toString().orEmpty().trim()
-            var content = binding.etContent.text?.toString().orEmpty().trim()
+            val title = binding.etTitle.text?.toString().orEmpty().trim()
+            val content = binding.etContent.text?.toString().orEmpty().trim()
             val aiSummary = binding.tvAiResult.text?.toString()
 
-            val timeFormat = SimpleDateFormat("HH:mm dd/MM", Locale.getDefault())
-            if (title.isBlank()) {
-                title = "Thuốc nhắc nhở (${timeFormat.format(Date())})"
-            }
-            if (content.isBlank()) {
-                content = if (!aiSummary.isNullOrBlank()) aiSummary else "Uống theo chỉ định của bác sĩ."
+            val finalTitle = title.ifBlank { "Thuốc của tôi" }
+            val finalContent = content.ifBlank { "Uống thuốc đúng liều lượng" }
+
+            val noteId = currentNote?.id ?: System.currentTimeMillis()
+
+            if ((selectedHour != -1) && (selectedMinute != -1)) {
+                AlarmScheduler.scheduleAlarm(this, noteId, finalTitle, finalContent, selectedHour, selectedMinute)
+                Toast.makeText(this, String.format(Locale.getDefault(), "Đã hẹn giờ nhắc uống thuốc lúc %02d:%02d", selectedHour, selectedMinute), Toast.LENGTH_LONG).show()
             }
 
             val noteToUpdate = currentNote
             if (isEditMode && (noteToUpdate != null)) {
                 val updatedNote = noteToUpdate.copy(
-                    title = title,
-                    content = content,
+                    title = finalTitle,
+                    content = finalContent,
                     aiSummary = aiSummary,
                 )
                 viewModel.updateNote(updatedNote)
                 Toast.makeText(this, getString(R.string.msg_note_updated), Toast.LENGTH_SHORT).show()
             } else {
-                viewModel.addManualNote(title, content, aiSummary)
+                viewModel.addManualNote(finalTitle, finalContent, aiSummary)
                 Toast.makeText(this, getString(R.string.msg_note_saved), Toast.LENGTH_SHORT).show()
             }
-
-            val noteId = currentNote?.id ?: System.currentTimeMillis()
-            AlarmScheduler.scheduleAlarm(this, noteId, title, content, 8, 0)
-
             finish()
         }
     }
@@ -204,9 +238,6 @@ class NoteDetailActivity : AppCompatActivity() {
 
                             if (binding.etTitle.text.isNullOrBlank()) {
                                 binding.etTitle.setText(getString(R.string.title_ai_prefix, state.message.take(15)))
-                            }
-                            if (binding.etContent.text.isNullOrBlank()) {
-                                binding.etContent.setText(state.message)
                             }
                         }
                         is NoteUiState.Error -> {
