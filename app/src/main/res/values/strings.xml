@@ -1,18 +1,18 @@
 <resources>
-    <string name="app_name">Smart Medicine</string>
-    <string name="welcome_message">Chào mừng bạn đến với Smart Medicine Reminder!\nỨng dụng đặt lịch &amp; nhắc uống thuốc thông minh.</string>
-    <string name="sub_title">Smart Medicine Reminder (Nhắc Uống Thuốc &amp; Trợ Lý AI)</string>
-    <string name="hint_prompt">Nhập tên thuốc hoặc câu hỏi tư vấn cho Gemini AI...</string>
-    <string name="btn_ask_ai">Tư vấn với Gemini AI</string>
-    <string name="title_notes_list">Lịch uống thuốc trong ngày (Room DB)</string>
-    <string name="title_ai_prefix">Lời khuyên AI (%1$s…)</string>
-    <string name="prompt_summarize_prefix">Tư vấn cách dùng, công dụng và lưu ý khi uống loại thuốc sau: %1$s</string>
-    <string name="prompt_ocr">Hãy trích xuất tên thuốc, liều lượng và giờ uống từ ảnh đơn thuốc/vỏ hộp thuốc này:</string>
-    <string name="msg_no_image_data">Không thể đọc dữ liệu hình ảnh vỏ hộp thuốc</string>
+    <string name="app_name">Nhắc Uống Thuốc AI</string>
+    <string name="welcome_message">Chào mừng bạn đến với Ứng dụng Quản lý Lịch Uống Thuốc &amp; Trợ lý AI!</string>
+    <string name="sub_title">Ứng Dụng Quản Lý Lịch Uống Thuốc &amp; Trợ Lý AI</string>
+    <string name="hint_prompt">Nhập câu hỏi hoặc yêu cầu tư vấn thuốc cho Gemini AI...</string>
+    <string name="btn_ask_ai">Hỏi Gemini AI</string>
+    <string name="title_notes_list">Lịch uống thuốc &amp; Đơn thuốc (Room DB)</string>
+    <string name="title_ai_prefix">Thuốc tư vấn (%1$s…)</string>
+    <string name="prompt_summarize_prefix">Tư vấn liều dùng, giờ uống và cảnh báo an toàn cho thuốc sau: %1$s</string>
+    <string name="prompt_ocr">Hãy trích xuất tên thuốc, liều dùng và giờ uống từ ảnh chụp đơn thuốc này:</string>
+    <string name="msg_no_image_data">Không thể đọc dữ liệu hình ảnh đơn thuốc</string>
     <string name="msg_no_camera_data">Không thể chụp hình từ camera</string>
-    <string name="msg_input_required">Vui lòng nhập tên thuốc và liều lượng/giờ uống</string>
-    <string name="msg_input_content_required">Vui lòng nhập tên thuốc trước khi gọi AI tư vấn</string>
+    <string name="msg_input_required">Vui lòng nhập tên thuốc và liều dùng/hướng dẫn</string>
+    <string name="msg_input_content_required">Vui lòng nhập tên thuốc/liều dùng trước khi gọi AI tư vấn</string>
     <string name="msg_note_updated">Đã cập nhật lịch uống thuốc!</string>
-    <string name="msg_note_saved">Đã lưu lịch uống thuốc mới!</string>
-    <string name="btn_take_photo">📸 Chụp ảnh Đơn thuốc / Hộp thuốc</string>
+    <string name="msg_note_saved">Đã lưu lịch uống thuốc mới vào Room DB!</string>
+    <string name="btn_take_photo">📸 Chụp ảnh đơn thuốc</string>
 </resources>
